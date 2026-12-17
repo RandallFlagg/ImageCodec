@@ -94,7 +94,7 @@ jobs:
 
   musl:
     name: musl (Alpine)
-    container: alpine:latest
+    container: node:20-alpine
     steps:
       - uses: actions/checkout@v3
         with:
