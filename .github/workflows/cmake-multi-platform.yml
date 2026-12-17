@@ -106,6 +106,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y musl-tools g++ cmake ninja-build
+          printf '#!/bin/sh\nexec musl-gcc -lstdc++ "$@"\n' | sudo tee /usr/local/bin/musl-g++ > /dev/null
+          sudo chmod +x /usr/local/bin/musl-g++
 
       - name: Configure CMake (musl)
         run: >
