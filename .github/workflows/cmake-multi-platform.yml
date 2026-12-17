@@ -94,28 +94,22 @@ jobs:
 
   musl:
     name: musl (Alpine)
-    runs-on: ubuntu-latest
-
+    container: alpine:latest
     steps:
       - uses: actions/checkout@v3
         with:
           submodules: recursive
           fetch-depth: 1
 
-      - name: Install musl toolchain
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y musl-tools g++ cmake ninja-build
-          printf '#!/bin/sh\nexec musl-gcc -lstdc++ "$@"\n' | sudo tee /usr/local/bin/musl-g++ > /dev/null
-          sudo chmod +x /usr/local/bin/musl-g++
+      - name: Install build tools
+        run: apk add --no-cache g++ cmake ninja-build
 
       - name: Configure CMake (musl)
         run: >
           cmake -S . -B ${{ github.workspace }}/build-musl
-          -DCMAKE_C_COMPILER=musl-gcc
-          -DCMAKE_CXX_COMPILER=musl-g++
           -DCMAKE_BUILD_TYPE=Release
           -DIMCODEC_BUILD_TESTS=OFF
+          -G Ninja
 
       - name: Build (musl)
         run: cmake --build ${{ github.workspace }}/build-musl --config Release -j $(nproc)
