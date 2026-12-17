@@ -95,22 +95,27 @@ jobs:
   musl:
     name: musl (Alpine)
     runs-on: ubuntu-latest
-    container: node:20-alpine
+
+    container:
+      image: alpine:latest
+
     steps:
-      - uses: actions/checkout@v3
+      - name: Install git (needed by checkout in container)
+        run: apk add --no-cache git
+
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
           fetch-depth: 1
 
-      - name: Install build tools
-        run: apk add --no-cache g++ cmake ninja-build
+      - name: Install toolchain
+        run: apk add --no-cache build-base cmake ninja
 
       - name: Configure CMake (musl)
         run: >
-          cmake -S . -B ${{ github.workspace }}/build-musl
+          cmake -G Ninja -S . -B build-musl
           -DCMAKE_BUILD_TYPE=Release
           -DIMCODEC_BUILD_TESTS=OFF
-          -G Ninja
 
       - name: Build (musl)
-        run: cmake --build ${{ github.workspace }}/build-musl --config Release -j $(nproc)
+        run: cmake --build build-musl -- -j$(nproc)
