@@ -105,7 +105,7 @@ jobs:
       - name: Install musl toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y musl-tools cmake ninja-build
+          sudo apt-get install -y musl-tools g++ cmake ninja-build
 
       - name: Configure CMake (musl)
         run: >
