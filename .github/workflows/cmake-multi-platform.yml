@@ -58,6 +58,16 @@ jobs:
           submodules: recursive
           fetch-depth: 1
 
+      - name: Cache Catch2
+        uses: ./.github/actions/cache-catch2
+        with:
+          workflow: cmake-multi-platform
+          job: ${{ matrix.job_name }}
+          build-directory: ${{ github.workspace }}/build
+          build-type: ${{ matrix.build_type }}
+          compiler: ${{ matrix.cpp_compiler }}
+          compiler-config: ${{ matrix.c_compiler }};${{ matrix.cpp_compiler }};${{ matrix.mingw && 'MinGW-cross' || 'Native' }};${{ matrix.build_type }}
+
       - name: Install MinGW (only if mingw is true)
         if: matrix.mingw == true
         run: |
@@ -107,6 +117,16 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 1
+
+      - name: Cache Catch2
+        uses: ./.github/actions/cache-catch2
+        with:
+          workflow: cmake-multi-platform
+          job: musl
+          build-directory: build-musl
+          build-type: Release
+          compiler: g++
+          compiler-config: musl;Ninja;gcc;Release
 
       - name: Install toolchain
         run: apk add --no-cache build-base cmake ninja
