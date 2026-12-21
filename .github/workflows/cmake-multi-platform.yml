@@ -72,6 +72,10 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get install -y imagemagick
 
+      - name: Install ImageMagick (Windows)
+        if: runner.os == 'Windows'
+        run: choco install imagemagick --no-progress -y
+
       - name: Cache Catch2
         uses: ./.github/actions/cache-catch2
         with:
@@ -89,6 +93,24 @@ jobs:
           key: ccache-${{ runner.os }}-${{ matrix.build_type }}-${{ matrix.c_compiler }}-${{ matrix.cpp_compiler }}-${{ hashFiles('.github/workflows/cmake-multi-platform.yml') }}
           restore-keys: |
             ccache-${{ runner.os }}-${{ matrix.build_type }}-${{ matrix.c_compiler }}-${{ matrix.cpp_compiler }}-
+
+      - name: Cache apt packages
+        if: runner.os == 'Linux'
+        uses: actions/cache@v5
+        with:
+          path: /var/cache/apt/archives
+          key: apt-${{ runner.os }}-${{ hashFiles('.github/workflows/cmake-multi-platform.yml') }}
+          restore-keys: |
+            apt-${{ runner.os }}-
+
+      - name: Cache chocolatey packages
+        if: runner.os == 'Windows'
+        uses: actions/cache@v5
+        with:
+          path: C:\ProgramData\chocolatey\cache
+          key: choco-${{ runner.os }}-${{ hashFiles('.github/workflows/cmake-multi-platform.yml') }}
+          restore-keys: |
+            choco-${{ runner.os }}-
 
       - name: Set build directory
         id: vars
