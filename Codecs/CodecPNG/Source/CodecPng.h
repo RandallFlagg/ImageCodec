@@ -121,7 +121,7 @@ namespace IMCodec
         {
             png_uint_32 width = 0, height = 0, x = 0, y = 0;
             png_uint_16 numerator = 0, denominator = 100;
-            png_byte dispose = PNG_DISPOSE_OP_NONE, blend = PNG_BLEND_OP_SOURCE;
+            png_byte dispose = PNG_fcTL_DISPOSE_OP_NONE, blend = PNG_fcTL_BLEND_OP_SOURCE;
         };
 
         // APNG OVER is evaluated at the source depth with straight alpha. SOURCE
@@ -356,8 +356,8 @@ namespace IMCodec
                 if (!png_get_next_frame_fcTL(png, info, &frame.width, &frame.height, &frame.x, &frame.y,
                                              &frame.numerator, &frame.denominator, &frame.dispose, &frame.blend))
                     return ImageResult::FileIsCorrupted;
-                if (index == 0 && frame.dispose == PNG_DISPOSE_OP_PREVIOUS)
-                    frame.dispose = PNG_DISPOSE_OP_BACKGROUND;
+                if (index == 0 && frame.dispose == PNG_fcTL_DISPOSE_OP_PREVIOUS)
+                    frame.dispose = PNG_fcTL_DISPOSE_OP_BACKGROUND;
 
                 auto current                                             = CreateImage(descriptor, colorInfo);
                 current->GetImageItem()->animationData.delayMilliseconds = static_cast<uint32_t>(
@@ -365,21 +365,21 @@ namespace IMCodec
                 auto* pixels            = current->GetImageItem()->data.data();
                 const size_t framePitch = frame.width * pixelBytes;
                 const bool fullSource   = frame.width == width && frame.height == height &&
-                                          frame.blend == PNG_BLEND_OP_SOURCE;
-                const bool savePrevious = frame.dispose == PNG_DISPOSE_OP_PREVIOUS && index + 1 < count;
+                                          frame.blend == PNG_fcTL_BLEND_OP_SOURCE;
+                const bool savePrevious = frame.dispose == PNG_fcTL_DISPOSE_OP_PREVIOUS && index + 1 < count;
                 if (!fullSource || savePrevious)
                 {
                     if (previousImage)
                         std::memcpy(pixels, previousImage->GetBuffer(), imageBytes);
                     else
                         std::memset(pixels, 0, imageBytes);
-                    if (previousImage && previousFrameControl.dispose != PNG_DISPOSE_OP_NONE)
+                    if (previousImage && previousFrameControl.dispose != PNG_fcTL_DISPOSE_OP_NONE)
                         for (size_t y = 0; y < previousFrameControl.height; ++y)
                         {
                             auto* row        = pixels + (y + previousFrameControl.y) * pitch +
                                                previousFrameControl.x * pixelBytes;
                             const auto bytes = previousFrameControl.width * pixelBytes;
-                            if (previousFrameControl.dispose == PNG_DISPOSE_OP_BACKGROUND)
+                            if (previousFrameControl.dispose == PNG_fcTL_DISPOSE_OP_BACKGROUND)
                                 std::memset(row, 0, bytes);
                             else
                                 std::memcpy(row, savedRectanglePixels.data() + y * bytes, bytes);
@@ -392,7 +392,7 @@ namespace IMCodec
                         std::memcpy(savedRectanglePixels.data() + y * framePitch,
                                     pixels + (y + frame.y) * pitch + frame.x * pixelBytes, framePitch);
                 }
-                const bool over = frame.blend == PNG_BLEND_OP_OVER;
+                const bool over = frame.blend == PNG_fcTL_BLEND_OP_OVER;
                 if (over)
                     decodedFramePixels.resize(framePitch * frame.height);
                 auto* target = over ? decodedFramePixels.data() : pixels + frame.y * pitch + frame.x * pixelBytes;

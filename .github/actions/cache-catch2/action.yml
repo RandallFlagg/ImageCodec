@@ -1,5 +1,5 @@
 name: Cache build dependencies
-description: Restore Catch2 sources and FreeImageRe external project dependencies for an exact CI toolchain.
+description: Restore external project dependencies (_deps, dependencies, FreeImageRe) for an exact CI toolchain.
 inputs:
   workflow:
     description: Workflow identity used to keep caches isolated.
@@ -86,13 +86,11 @@ runs:
         $bytes = [Text.Encoding]::UTF8.GetBytes($fingerprint)
         $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
         "hash=$hash" >> $env:GITHUB_OUTPUT
-    - name: Cache Catch2 sources and build
+    - name: Cache external project dependencies
       uses: actions/cache@v5
       with:
         path: |
-          ${{ inputs.build-directory }}/_deps/catch2-src
-          ${{ inputs.build-directory }}/_deps/catch2-subbuild
-          ${{ inputs.build-directory }}/_deps/catch2-build
+          ${{ inputs.build-directory }}/_deps/
           ${{ inputs.build-directory }}/dependencies/
           External/FreeImageRe/dependencies/
-        key: catch2-${{ inputs.workflow }}-${{ inputs.job }}-${{ inputs.build-directory }}-${{ inputs.build-type }}-${{ hashFiles('.github/workflows/cmake-multi-platform.yml', '.github/actions/cache-catch2/action.yml', 'CMakeLists.txt', 'Tests/CMakeLists.txt', 'mingw-w64-x86_64.cmake', 'External/FreeImageRe/cmake/dependency.*.cmake') }}-${{ steps.fingerprint-linux.outputs.hash || steps.fingerprint-windows.outputs.hash }}
+        key: catch2-${{ inputs.workflow }}-${{ inputs.job }}-${{ inputs.build-directory }}-${{ inputs.build-type }}-${{ hashFiles('.github/workflows/cmake-multi-platform.yml', '.github/actions/cache-catch2/action.yml', 'CMakeLists.txt', 'Tests/CMakeLists.txt', '.gitmodules', 'mingw-w64-x86_64.cmake', 'External/FreeImageRe/cmake/dependency.*.cmake') }}-${{ steps.fingerprint-linux.outputs.hash || steps.fingerprint-windows.outputs.hash }}
