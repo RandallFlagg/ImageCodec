@@ -68,6 +68,10 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get install -y ccache
 
+      - name: Install ImageMagick
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y imagemagick
+
       - name: Cache Catch2
         uses: ./.github/actions/cache-catch2
         with:
@@ -132,7 +136,7 @@ jobs:
           fetch-depth: 1
 
       - name: Install toolchain
-        run: apk add build-base cmake ninja ccache
+        run: apk add build-base cmake ninja ccache imagemagick
 
       - name: Cache Catch2
         uses: ./.github/actions/cache-catch2
